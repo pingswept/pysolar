@@ -150,13 +150,19 @@ Azimuth error
 * Minimum error: 6.10 x 10e-6 degrees
 * Maximum error: 0.176 degrees
 
-Altitude error
---------------
+Altitude differences
+--------------------
 
-* Mean error: 0.0379 degrees
-* Standard deviation: 0.0795 degrees
-* Minimum error: 1.04 x 10e-6 degrees
-* Maximum error: 0.604 degrees
+The historical comparison used Pysolar's default atmospheric refraction correction. The USNO `topocentric position`_ uses an unrefracted zenith distance. Near the horizon, refraction accounts for much of the difference in the altitude plot.
+
+To compare geometric altitudes, pass ``pressure=0`` to ``solar.get_altitude()``. Convert the USNO zenith distance to altitude by subtracting it from 90 degrees.
+
+.. _topocentric position: https://aa.usno.navy.mil/faq/asa_glossary
+
+* Mean absolute difference: 0.0379 degrees
+* Standard deviation of the absolute differences: 0.0795 degrees
+* Minimum absolute difference: 1.04 x 10e-6 degrees
+* Maximum absolute difference: 0.604 degrees
 
 Validation data
 ---------------
@@ -167,6 +173,7 @@ Click on charts for larger versions.
 
 .. image:: img/chart_Pysolar_error_v_altitude_2015-04-17.png
    :scale: 50%
+   :alt: Historical absolute altitude differences between Pysolar and USNO by altitude
 
 .. image:: img/chart_Pysolar_error_v_azimuth_2015-04-17.png
    :scale: 50%
