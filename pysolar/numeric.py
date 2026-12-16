@@ -28,6 +28,7 @@ To force builtins math module usage when numpy is available:
     pysolar.use_math()
 """
 
+import datetime
 from math import degrees, cos, sin, radians, tan, pi
 from math import acos, atan, asin, atan2, exp, e
 
@@ -58,7 +59,25 @@ def tm_yday_math(d):
 tm_yday = tm_yday_math
 
 
+def _datetime_to_utc_naive(d):
+    if isinstance(d, datetime.datetime):
+        if d.tzinfo is not None:
+            return d.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+        return d
+    if isinstance(d, numpy.ndarray):
+        if d.dtype == object:
+            if d.ndim == 0:
+                return _datetime_to_utc_naive(d.item())
+            flat = [_datetime_to_utc_naive(item) for item in d.flat]
+            return numpy.array(flat, dtype=object).reshape(d.shape)
+        return d
+    if isinstance(d, (list, tuple)):
+        return [_datetime_to_utc_naive(item) for item in d]
+    return d
+
+
 def tm_yday_numpy(d):
+    d = _datetime_to_utc_naive(d)
     dd = numpy.array(d, dtype='datetime64[D]')
     dy = numpy.array(d, dtype='datetime64[Y]')
     return (dd - dy).astype('int') + 1
@@ -71,6 +90,7 @@ tm_hour = tm_hour_math
 
 
 def tm_hour_numpy(d):
+    d = _datetime_to_utc_naive(d)
     dh = numpy.array(d, dtype='datetime64[h]')
     dd = numpy.array(d, dtype='datetime64[D]')
     return (dh - dd).astype('int')
@@ -83,6 +103,7 @@ tm_min = tm_min_math
 
 
 def tm_min_numpy(d):
+    d = _datetime_to_utc_naive(d)
     dm = numpy.array(d, dtype='datetime64[m]')
     dh = numpy.array(d, dtype='datetime64[h]')
     return (dm - dh).astype('int')
