@@ -686,6 +686,12 @@ def clear_index(ghi_data, latitude_deg, longitude_deg, when):
 
     """
     EXTR1 = extraterrestrial_irrad(latitude_deg, longitude_deg, when)
+    if EXTR1 <= 0.0:
+        if hasattr(ghi_data, 'shape'):
+            import numpy
+            if isinstance(ghi_data, numpy.ndarray):
+                return numpy.full(ghi_data.shape, numpy.nan, dtype=float)
+        return float('nan')
 
     KT = (ghi_data / EXTR1)
 
