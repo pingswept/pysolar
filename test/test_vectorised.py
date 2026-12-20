@@ -454,15 +454,21 @@ class TestRadiationVectorised(unittest.TestCase):
         self.assertEqual(rad_vec.shape, lats.shape)
 
     def test_radiation_zero_altitude(self):
-        """Test radiation at horizon (altitude = 0)."""
-        # Manually set altitude to exactly 0
-        alt = np.array([0.0])
-        when = np.array([np.datetime64('2016-06-21T12:00:00')])
+        """Test radiation at horizon (altitude = 0) emits no RuntimeWarning."""
+        alt = np.array([0.0, -10.0, 30.0])
+        when = np.array([np.datetime64('2016-06-21T12:00:00')] * 3)
 
-        rad = get_radiation_direct_vector(alt, when)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", RuntimeWarning)
+            rad = get_radiation_direct_vector(alt, when)
+            rad_scalar = get_radiation_direct_vector(0.0, np.datetime64('2016-06-21T12:00:00'))
 
-        # Should be very close to zero or zero
-        self.assertLess(rad[0], 1.0, "Radiation at horizon should be near zero")
+        runtime_warnings = [w for w in caught if issubclass(w.category, RuntimeWarning)]
+        self.assertEqual(runtime_warnings, [])
+        self.assertEqual(rad[0], 0.0)
+        self.assertEqual(rad[1], 0.0)
+        self.assertGreater(rad[2], 500.0)
+        self.assertEqual(float(rad_scalar), 0.0)
 
     def test_radiation_high_altitude(self):
         """Test radiation at high solar altitude (near overhead)."""

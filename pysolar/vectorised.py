@@ -116,9 +116,11 @@ def get_solar_angles_vector(latitudes_deg, longitudes_deg, whens):
     zeniths_deg = 90.0 - elevations_deg
 
     # Optional atmospheric refraction correction (applied to elevation)
+    above_refraction = elevations_deg > -0.575
+    safe_elevations = np.where(above_refraction, elevations_deg, 1.0)
     refractions = np.where(
-        elevations_deg > -0.575,
-        1.02 / np.tan(np.deg2rad(elevations_deg + 10.3 / (elevations_deg + 5.11))) / 60.0,
+        above_refraction,
+        1.02 / np.tan(np.deg2rad(safe_elevations + 10.3 / (safe_elevations + 5.11))) / 60.0,
         0.0,
     )
     zeniths_deg -= refractions  # decrease zenith since elevation increased slightly
@@ -169,15 +171,16 @@ def get_radiation_direct_vector(altitudes_deg, whens):
     optical_depth = 0.174 + (0.035 * np.sin(2 * np.pi / 365 * (day_of_year - 100)))
 
     # Air mass ratio (path length through atmosphere)
-    # Use where to avoid division by zero
-    air_mass_ratio = np.where(
-        altitudes_deg > 0,
-        1.0 / np.sin(np.deg2rad(altitudes_deg)),
-        np.inf
+    is_daytime = altitudes_deg > 0
+    sin_alt = np.sin(np.deg2rad(altitudes_deg))
+    air_mass_ratio = np.divide(
+        1.0,
+        sin_alt,
+        out=np.full(sin_alt.shape, np.inf, dtype=float),
+        where=is_daytime,
     )
 
     # Direct radiation (only when sun is above horizon)
-    is_daytime = altitudes_deg > 0
     radiation = flux * np.exp(-optical_depth * air_mass_ratio) * is_daytime
 
     return radiation
