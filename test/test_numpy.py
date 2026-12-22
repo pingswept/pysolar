@@ -5,7 +5,6 @@ import datetime
 import json
 import numpy as np
 import pytest
-from nose.tools import raises, assert_equal
 
 
 @pytest.mark.parametrize("latitude,longitude,elevation", [(40., -105., 45.), (-43., 172., -20.)])
@@ -30,14 +29,14 @@ def test_math_backend_restores_scalar_azimuth(latitude, longitude, elevation):
         getattr(pysolar, "use_" + previous)()
 
 
-@raises(TypeError)
 def test_fail_with_math():
     pysolar.use_math()
     lat = np.array([45., 40.])
     lon = np.array([3., 4.])
     time = datetime.datetime(2018, 5, 8, 12, 0, 0, tzinfo=datetime.timezone.utc)
 
-    solar.get_altitude(lat, lon, time)
+    with pytest.raises(TypeError):
+        solar.get_altitude(lat, lon, time)
 
 
 def test_scalar_with_math():
@@ -94,14 +93,9 @@ def test_datetime_operations():
     d0 = datetime.datetime(2018,5,8,12,0,0)
     d1 = np.array(d0)
 
-    assert_equal(math.tm_yday_math(d0),
-                 math.tm_yday_numpy(d1))
-
-    assert_equal(math.tm_hour_math(d0),
-                 math.tm_hour_numpy(d1))
-
-    assert_equal(math.tm_min_math(d0),
-                 math.tm_min_numpy(d1))
+    assert math.tm_yday_math(d0) == math.tm_yday_numpy(d1)
+    assert math.tm_hour_math(d0) == math.tm_hour_numpy(d1)
+    assert math.tm_min_math(d0) == math.tm_min_numpy(d1)
 
 
 def test_numpy():
