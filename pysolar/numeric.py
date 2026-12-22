@@ -29,7 +29,7 @@ To force builtins math module usage when numpy is available:
 """
 
 from math import degrees, cos, sin, radians, tan, pi
-from math import acos, atan, asin, atan2, exp, e
+from math import acos, atan, asin, atan2, exp, e, log
 
 current_mod = 'math'
 
@@ -104,6 +104,7 @@ def use_numpy():
     globals_import_from('numpy', 'arctan2', 'atan2')
     globals_import_from('numpy', 'exp', 'exp')
     globals_import_from('numpy', 'e', 'e')
+    globals_import_from('numpy', 'log', 'log')
     globals_import_from('numpy', 'where', 'where')
     globals()['tm_yday'] = tm_yday_numpy
     globals()['tm_hour'] = tm_hour_numpy
@@ -127,6 +128,7 @@ def use_math():
     globals_import_from('math', 'atan2', 'atan2')
     globals_import_from('math', 'exp', 'exp')
     globals_import_from('math', 'e', 'e')
+    globals_import_from('math', 'log', 'log')
     globals()['where'] = where_math
     globals()['tm_yday'] = tm_yday_math
     globals()['tm_hour'] = tm_hour_math
