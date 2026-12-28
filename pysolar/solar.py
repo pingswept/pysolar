@@ -143,7 +143,7 @@ def get_altitude_fast(latitude_deg, longitude_deg, when):
 
 
 def get_apparent_sidereal_time(jd, jme, nutation):
-    return get_mean_sidereal_time(jd) + nutation['longitude'] * math.cos(get_true_ecliptic_obliquity(jme, nutation))
+    return get_mean_sidereal_time(jd) + nutation['longitude'] * math.cos(math.radians(get_true_ecliptic_obliquity(jme, nutation)))
 
 
 def get_apparent_sun_longitude(geocentric_longitude, nutation, ab_correction):
@@ -262,7 +262,6 @@ def get_local_hour_angle(apparent_sidereal_time, longitude, geocentric_sun_right
     return (apparent_sidereal_time + longitude - geocentric_sun_right_ascension) % 360
 
 def get_mean_sidereal_time(jd):
-    # This function doesn't agree with Andreas and Reda as well as it should. Works to ~5 sig figs in current unit test
     jc = stime.get_julian_century(jd)
     sidereal_time =  280.46061837 + (360.98564736629 * (jd - 2451545.0)) + 0.000387933 * jc * jc * (1 - jc / 38710000)
     return sidereal_time % 360
