@@ -58,7 +58,7 @@ class TestSolar(unittest.TestCase):
 		self.apparent_sidereal_time = solar.get_apparent_sidereal_time(self.jd, self.jme, self.nutation)
 		self.geocentric_sun_right_ascension = solar.get_geocentric_sun_right_ascension(self.apparent_sun_longitude, self.true_ecliptic_obliquity, self.geocentric_latitude)
 		self.geocentric_sun_declination = solar.get_geocentric_sun_declination(self.apparent_sun_longitude, self.true_ecliptic_obliquity, self.geocentric_latitude)
-		self.local_hour_angle = solar.get_local_hour_angle(318.5119, self.longitude, self.geocentric_sun_right_ascension) #self.apparent_sidereal_time only correct to 5 sig figs, so override
+		self.local_hour_angle = solar.get_local_hour_angle(self.apparent_sidereal_time, self.longitude, self.geocentric_sun_right_ascension)
 		self.equatorial_horizontal_parallax = solar.get_equatorial_horizontal_parallax(self.sun_earth_distance)
 		self.projected_radial_distance = solar.get_projected_radial_distance(self.elevation, self.latitude)
 		self.projected_axial_distance = solar.get_projected_axial_distance(self.elevation, self.latitude)
@@ -111,7 +111,7 @@ class TestSolar(unittest.TestCase):
 		self.assertAlmostEqual(204.0085537528, self.apparent_sun_longitude, 4) # above fails with more accurate Julian Ephemeris correction
 
 	def test_get_apparent_sidereal_time(self):
-		self.assertAlmostEqual(318.5119, self.apparent_sidereal_time, 2) # value derived from Reda and Andreas (2005)
+		self.assertAlmostEqual(318.5119, self.apparent_sidereal_time, 4) # value derived from Reda and Andreas (2005)
 
 	def test_get_geocentric_sun_right_ascension(self):
 		self.assertAlmostEqual(202.22741, self.geocentric_sun_right_ascension, 4) # value from Reda and Andreas (2005)
@@ -129,7 +129,7 @@ class TestSolar(unittest.TestCase):
 		self.assertAlmostEqual(202.22741, self.topocentric_sun_right_ascension, 3) # value from Reda and Andreas (2005)
 
 	def test_get_parallax_sun_right_ascension(self):
-		self.assertAlmostEqual(-0.0003659912761437859, self.parallax_sun_right_ascension, 12) # value not validated
+		self.assertAlmostEqual(-0.0003659915963681, self.parallax_sun_right_ascension, 12) # value not validated
 		
 	def test_get_topocentric_sun_declination(self):
 		self.assertAlmostEqual(-9.316179, self.topocentric_sun_declination, 3) # value from Reda and Andreas (2005)
@@ -159,25 +159,25 @@ class TestApi(unittest.TestCase):
 
 	def testGetPosition(self):
 		az, al = solar.get_position(59.6365662,12.5350953, TestApi.test_when)
-		self.assertAlmostEqual(az, 357.1431414)
-		self.assertAlmostEqual(al, -53.7672217)
+		self.assertAlmostEqual(az, 357.14006835)
+		self.assertAlmostEqual(al, -53.76717182)
 
 		az, al = solar.get_position(-43, 172, TestApi.test_when)
-		self.assertAlmostEqual(az, 50.50035708)
-		self.assertAlmostEqual(al, 63.0922036)
+		self.assertAlmostEqual(az, 50.50352230)
+		self.assertAlmostEqual(al, 63.09108640)
 
 		# From Greenwich
 		az, al = solar.get_position(51.4826, 0, TestApi.test_when)
-		self.assertAlmostEqual(az, 333.04037976)
-		self.assertAlmostEqual(al, -59.83724345)
+		self.assertAlmostEqual(az, 333.03693892)
+		self.assertAlmostEqual(al, -59.83668432)
 
 	def testGetAltitude(self):
 		al = solar.get_altitude(-43, 172, TestApi.test_when)
-		self.assertAlmostEqual(al, 63.0922036)
+		self.assertAlmostEqual(al, 63.09108640)
 
 	def testGetAzimuth(self):
 		az = solar.get_azimuth(-43, 172, TestApi.test_when)
-		self.assertAlmostEqual(az, 50.50035708)
+		self.assertAlmostEqual(az, 50.50352230)
 
 	def testGetAltitudeFast(self):
 		# location is in NZ, use relevant timezone
