@@ -54,6 +54,37 @@ def get_aberration_correction(sun_earth_distance):     # sun-earth distance is i
 
 
 @check_aware_dt('when')
+def get_sun_ecef(when):
+    """Return the apparent geocentric Sun vector (x, y, z) in metres.
+
+    Pass a timezone-aware datetime. The Earth-fixed axes point towards
+    Greenwich on the equator, 90 degrees east on the equator and the
+    North Pole, respectively. Polar motion is neglected.
+    """
+    jd = stime.get_julian_solar_day(when)
+    jde = stime.get_julian_ephemeris_day(when)
+    jce = stime.get_julian_ephemeris_century(jde)
+    jme = stime.get_julian_ephemeris_millennium(jce)
+    distance_au = get_sun_earth_distance(jme)
+    nutation = get_nutation(jce)
+    obliquity = get_true_ecliptic_obliquity(jme, nutation)
+    latitude = get_geocentric_latitude(jme)
+    longitude = get_apparent_sun_longitude(
+        get_geocentric_longitude(jme), nutation, get_aberration_correction(distance_au))
+    right_ascension = get_geocentric_sun_right_ascension(longitude, obliquity, latitude)
+    declination = get_geocentric_sun_declination(longitude, obliquity, latitude)
+
+    # NREL SPA eq. 29: the obliquity is in degrees, cos expects radians.
+    gast = get_mean_sidereal_time(jd) + nutation['longitude'] * math.cos(math.radians(obliquity))
+    # East-positive longitude is the negative of the Greenwich hour angle.
+    lon_rad = math.radians(right_ascension - gast)
+    dec_rad = math.radians(declination)
+    radius = distance_au * 149597870700  # metres per au, IAU 2012 Resolution B2
+    xy = radius * math.cos(dec_rad)
+    return xy * math.cos(lon_rad), xy * math.sin(lon_rad), radius * math.sin(dec_rad)
+
+
+@check_aware_dt('when')
 def get_topocentric_position(latitude_deg, longitude_deg, when, elevation = 0):
     '''Common calculations for altitude and azimuth'''
     # location-dependent calculations

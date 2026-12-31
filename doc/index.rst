@@ -93,6 +93,25 @@ Results in :
 
     149.24819184280483
 
+Earth-fixed coordinates of the Sun
+----------------------------------
+
+Use ``get_sun_ecef()`` to obtain the apparent Sun vector from Earth's
+centre in metres. Only a timezone-aware datetime is needed::
+
+   import datetime
+   from pysolar.solar import get_sun_ecef
+
+   when = datetime.datetime(2020, 6, 21, 12, tzinfo=datetime.timezone.utc)
+   x, y, z = get_sun_ecef(when)
+
+The positive X and Y axes meet the equator at Greenwich longitude and
+90 degrees east, respectively. Positive Z points to the North Pole.
+The vector length is the Earth-Sun distance. The direction uses apparent
+right ascension, declination and Greenwich apparent sidereal time.
+This approximation neglects polar motion and applies no observer parallax
+or atmospheric refraction.
+
 Estimate of clear-sky radiation
 -------------------------------
 
