@@ -29,6 +29,17 @@ from pysolar.tzinfo_check import NoTimeZoneInfoError
 import numpy as np
 
 
+def test_ps_sky():
+    from unittest.mock import patch
+
+    when = datetime.datetime(2024, 3, 20, 12, tzinfo=datetime.timezone.utc)
+    with patch.object(solar, "get_altitude", return_value=30.0):
+        clear = util.solarelevation_function_clear(0, 0, when)
+        overcast = util.solarelevation_function_overcast(0, 0, when)
+    assert abs(clear - (0.038175 + 1.5458 / 2 - 0.59980 / 4)) < 1e-12
+    assert abs(overcast - (-0.0067133 + 0.786 / 2 + 0.22401 / 4)) < 1e-12
+
+
 class TestErrorTimeZoneIsNone(unittest.TestCase):
   unaware = datetime.datetime(2000, 1, 1)
 
